@@ -1,3 +1,14 @@
 body {
     background-color: skyblue;
 }
+
+.bookAM {
+    background: linear-gradient(180deg, red 50%, rgba(0,0,0,0) 50%) !important;
+}
+.bookPM {
+    background: linear-gradient(0deg, red 50%, rgba(0,0,0,0) 50%) !important;
+}
+.bookDay {
+    background-color: red !important;
+}
+

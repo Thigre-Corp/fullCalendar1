@@ -1,0 +1,103 @@
+{# templates/booking/calendar.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <a href="{{ path('app_reservation_new') }}">Create new booking</a>
+
+    <div id="calendar-holder" style="width: 50%; margin: auto;"></div>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+    <script type="text/javascript">
+        document.addEventListener('DOMContentLoaded', () => {
+            const calendarEl = document.getElementById('calendar-holder');
+
+            const calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                slotDuration: '00:30', // à voir, par forcément pertinent........
+                locale: 'fr',
+                firstDay: 1, // on démarre le lundi
+                weekends: true, // on affiche les week-endss (pas nécessairen, true par défaut)
+                editable: false, // pas de drag ou resizee des events
+                businessHours: {
+                    // days of week. an array of zero-based day of week integers (0=Sunday)
+                    daysOfWeek: [ 1, 2, 3, 4, 5, 6 ], // Monday - Saturday
+                    startTime: '08:00', // a start time (10am in this example)
+                    endTime: '18:00', // an end time (6pm in this example)
+                    },
+                validRange: {
+                    start: '{{ "now"|date("Y-m-d") }}',
+                    //end: nowDate.clone().add(1, 'months')
+                    },
+                eventSources: [
+                    {
+                        url: "{{ path('fc_load_events') }}",
+                        method: 'POST',
+                        extraParams: {
+                            filters: JSON.stringify({})
+                        },
+                        failure: () => {
+                            // alert('There was an error while fetching FullCalendar!');
+                        },
+                    },
+                ],
+                headerToolbar: {
+                    left: 'prev',
+                    center: 'title',
+                    right: 'next', //dayGridMonth,timeGridWeek,timeGridDay',
+                },
+                timeZone: 'UTC',
+            });
+            calendar.on('dateClick', function(info) {
+                console.log('clicked on ' + info.dateStr);
+                //toggler function
+                if (!(
+                    (info.dayEl.classList.replace("bookDay", "bookNone")) ||
+                    (info.dayEl.classList.replace("bookPM", "bookDay")) ||
+                    (info.dayEl.classList.replace("bookAM", "bookPM"))              
+                ))
+                {
+                    info.dayEl.classList.add("bookAM");
+                    calendar.addEvent({
+                        id: info.dateStr,
+                        //title: '°',
+                        displayEventTime: true,
+                        displayEventEnd: true,
+                        start: info.dateStr+"T08:00:00",
+                        end: info.dateStr+"T12:30:00",
+                        title: "-12:30"
+                    });
+                    const eventEl = calendar.getEventById(info.dateStr);
+                    //console.log(eventEl.getDates());
+                    
+                }
+                else{
+                    console.log('toogling');
+                }
+                if (info.dayEl.classList.contains("bookNone")){
+                    const eventEl = calendar.getEventById(info.dateStr);
+                    eventEl.remove();
+                    info.dayEl.classList.remove("bookNone");
+                }
+
+                if (info.dayEl.classList.contains("bookPM")){
+                    const eventEl = calendar.getEventById(info.dateStr);
+                    eventEl.moveDates('05:30');
+                    eventEl.setProp('title', '-18h00');
+                    console.log("getEvents: ",calendar.getEvents())
+                }
+                if (info.dayEl.classList.contains("bookDay")){
+                    const eventEl = calendar.getEventById(info.dateStr);
+                    eventEl.moveStart('-05:30');
+                    console.log("getEvents: ",calendar.getEvents())
+                }
+
+                
+                });
+            calendar.render();
+            console.log("getEvents",calendar.getEvents());
+        });
+    </script>
+{% endblock %}
